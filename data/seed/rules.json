@@ -1,0 +1,37 @@
+{
+  "currency": "PKR",
+  "memberTypes": [
+    {
+      "id": "student",
+      "label": "Student",
+      "borrowLimit": 3,
+      "loanDays": 14,
+      "renewalLimit": 2,
+      "finePerDay": 10
+    },
+    {
+      "id": "faculty",
+      "label": "Faculty",
+      "borrowLimit": 8,
+      "loanDays": 30,
+      "renewalLimit": 3,
+      "finePerDay": 5
+    },
+    {
+      "id": "guest",
+      "label": "Guest",
+      "borrowLimit": 2,
+      "loanDays": 7,
+      "renewalLimit": 0,
+      "finePerDay": 20
+    }
+  ],
+  "library": {
+    "graceDays": 1,
+    "maxFineCap": 1000,
+    "lostProcessingFee": 300,
+    "reservationHoldDays": 3,
+    "unpaidFineThreshold": 200,
+    "waiverApprovalAmount": 500
+  }
+}

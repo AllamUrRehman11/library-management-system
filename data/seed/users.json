@@ -1,0 +1,38 @@
+[
+  {
+    "id": "U001",
+    "username": "admin",
+    "password": "admin123",
+    "fullName": "Library Admin",
+    "role": "admin",
+    "memberType": null,
+    "active": true
+  },
+  {
+    "id": "U002",
+    "username": "librarian",
+    "password": "lib123",
+    "fullName": "Front Desk Librarian",
+    "role": "librarian",
+    "memberType": null,
+    "active": true
+  },
+  {
+    "id": "U003",
+    "username": "member",
+    "password": "member123",
+    "fullName": "Sample Student",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U004",
+    "username": "acquisitions",
+    "password": "acq123",
+    "fullName": "Acquisitions Officer",
+    "role": "acquisitions",
+    "memberType": null,
+    "active": true
+  }
+]
