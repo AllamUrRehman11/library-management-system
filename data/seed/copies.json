@@ -1,0 +1,17 @@
+[
+  { "id": "C001", "titleId": "T001", "barcode": "LIB-000001", "condition": "Good", "shelfLocation": "CS-A1", "status": "available" },
+  { "id": "C002", "titleId": "T001", "barcode": "LIB-000002", "condition": "Good", "shelfLocation": "CS-A1", "status": "on_loan" },
+  { "id": "C003", "titleId": "T002", "barcode": "LIB-000003", "condition": "Good", "shelfLocation": "CS-A2", "status": "available" },
+  { "id": "C004", "titleId": "T002", "barcode": "LIB-000004", "condition": "Good", "shelfLocation": "CS-A2", "status": "held" },
+  { "id": "C005", "titleId": "T003", "barcode": "LIB-000005", "condition": "Good", "shelfLocation": "CS-A3", "status": "available" },
+  { "id": "C006", "titleId": "T004", "barcode": "LIB-000006", "condition": "Good", "shelfLocation": "MT-B1", "status": "available" },
+  { "id": "C007", "titleId": "T004", "barcode": "LIB-000007", "condition": "Good", "shelfLocation": "MT-B1", "status": "on_loan" },
+  { "id": "C008", "titleId": "T005", "barcode": "LIB-000008", "condition": "Good", "shelfLocation": "EN-C1", "status": "available" },
+  { "id": "C009", "titleId": "T006", "barcode": "LIB-000009", "condition": "Good", "shelfLocation": "LT-D1", "status": "available" },
+  { "id": "C010", "titleId": "T006", "barcode": "LIB-000010", "condition": "Good", "shelfLocation": "LT-D1", "status": "available" },
+  { "id": "C011", "titleId": "T006", "barcode": "LIB-000011", "condition": "Good", "shelfLocation": "LT-D1", "status": "on_loan" },
+  { "id": "C012", "titleId": "T007", "barcode": "LIB-000012", "condition": "Good", "shelfLocation": "HS-E1", "status": "available" },
+  { "id": "C013", "titleId": "T008", "barcode": "LIB-000013", "condition": "Good", "shelfLocation": "CS-A4", "status": "available" },
+  { "id": "C014", "titleId": "T008", "barcode": "LIB-000014", "condition": "Good", "shelfLocation": "CS-A4", "status": "on_loan" },
+  { "id": "C015", "titleId": "T008", "barcode": "LIB-000015", "condition": "Good", "shelfLocation": "CS-A4", "status": "available" }
+]

@@ -1,0 +1,7 @@
+[
+  { "id": "cat-cs", "name": "Computer Science" },
+  { "id": "cat-math", "name": "Mathematics" },
+  { "id": "cat-eng", "name": "Engineering" },
+  { "id": "cat-lit", "name": "Literature" },
+  { "id": "cat-hist", "name": "History & Society" }
+]
