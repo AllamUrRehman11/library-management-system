@@ -431,14 +431,14 @@ dialog::backdrop { background: #03060fd0; }
   text-align: center; box-shadow: inset 18px 0 30px -18px #0007, 8px 8px 0 #d9ccaa, 0 30px 50px #0008;
   transform: translateZ(2px);
 }
-.book-page input:not([type=checkbox]) { padding: 7px 12px; }
+.book-page input:not([type=checkbox]) { padding: 7px 12px; background: #fffdf8; color: #17213a; border: 1px solid #c9b98a; }
+.book-page input:not([type=checkbox])::placeholder { color: #7a7463; }
+.book-page input:not([type=checkbox]):focus { outline: 2px solid #d0aa55; outline-offset: 1px; }
 .book-page button { padding: 7px 12px; }
 .book-page .link { border: 0; padding: 0; text-decoration: underline; font-size: .85rem; color: #93701f; }
 .book-page label { color: #17213a; }
 .book-page .small-label { font-size: .8rem; text-align: left; color: #17213a; display: flex; gap: 6px; align-items: center; }
 .book-page .msg { min-height: 1.4em; font-size: .85rem; color: #a32d22; margin: 0; }
-.book-page .chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: .75rem; align-items: center; }
-.book-page .chips button { padding: 2px 7px; }
 .book-page .btn-book { background: #17213a; color: #f5ecd6; border-color: #93701f; font-weight: 600; }
 .book-page .btn-book:hover:not(:disabled) { background: #d0aa55; color: #17213a; }
 .book-leaf { background: repeating-linear-gradient(#f6efdc 0 22px, #d9ccaa 22px 23px); background-color: #f6efdc; color: #17213a; box-shadow: inset 18px 0 30px -18px #0007; }

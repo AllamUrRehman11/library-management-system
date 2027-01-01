@@ -13,14 +13,6 @@ import dynamic from 'next/dynamic';
 // Loaded on the client only, because the canvas needs the window.
 const ShelfBackgroundLazy = dynamic(() => import('@/components/auth/ShelfBackground'), { ssr: false });
 
-// Demo accounts from the seed data (see README). Clicking a chip fills the form.
-const DEMO = [
-  { label: 'admin', username: 'admin', password: 'admin123' },
-  { label: 'librarian', username: 'librarian', password: 'lib123' },
-  { label: 'member', username: 'member', password: 'member123' },
-  { label: 'acquisitions', username: 'acquisitions', password: 'acq123' },
-];
-
 export default function BookLogin() {
   const router = useRouter();
   const bookRef = useRef(null);
@@ -73,12 +65,6 @@ export default function BookLogin() {
       [{ translate: '0' }, { translate: '-10px' }, { translate: '10px' }, { translate: '0' }],
       { duration: 300 }
     );
-  }
-
-  function pickDemo(account) {
-    setRegistering(false);
-    setUsername(account.username);
-    setPassword(account.password);
   }
 
   async function handleSubmit(event) {
@@ -157,17 +143,6 @@ export default function BookLogin() {
             <button type="button" className="link" onClick={toggleMode}>
               {registering ? 'Already a member? Sign in' : 'New member? Register'}
             </button>
-
-            {!registering && (
-              <div className="chips">
-                <span>Demo:</span>
-                {DEMO.map((account) => (
-                  <button key={account.label} type="button" onClick={() => pickDemo(account)}>
-                    {account.label}
-                  </button>
-                ))}
-              </div>
-            )}
 
             <p className="msg" role="status">{message}</p>
             <button type="button" className="link" onClick={closeBook}>Close the book</button>
