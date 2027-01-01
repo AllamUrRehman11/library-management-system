@@ -445,7 +445,7 @@ dialog::backdrop { background: #03060fd0; }
 .leaf-1 { transform: translateZ(2px); }
 .leaf-2 { transform: translateZ(4px); }
 .leaf-3 { transform: translateZ(6px); }
-.book-cover { transform-style: preserve-3d; transform: translateZ(12px); }
+.book-lid { transform-style: preserve-3d; transform: translateZ(12px); }
 .book-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: inherit; }
 .book-front {
   background: linear-gradient(90deg, #050a18 0 22px, #0000 22px), radial-gradient(circle at 60% 35%, #25467f, #0b1734 75%);
@@ -461,7 +461,7 @@ dialog::backdrop { background: #03060fd0; }
 .book-front p { color: #e6c36a; }
 .book-inside { background: #0f1f45; transform: rotateY(180deg); }
 .book.open { --rx: 0deg; --ry: 0deg; }
-.book.open .book-cover { transform: rotateY(-180deg) translateZ(12px); }
+.book.open .book-lid { transform: rotateY(-180deg) translateZ(12px); }
 .book.open .leaf-3 { transform: rotateY(-178deg) translateZ(6px); transition-delay: .18s; }
 .book.open .leaf-2 { transform: rotateY(-176deg) translateZ(4px); transition-delay: .34s; }
 .book.open .leaf-1 { transform: rotateY(-174deg) translateZ(2px); transition-delay: .5s; }
