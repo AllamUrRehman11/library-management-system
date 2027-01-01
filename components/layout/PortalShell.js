@@ -16,21 +16,22 @@ import NotificationBell from '@/components/ui/NotificationBell';
 
 /**
  * @param {object}    props
- * @param {string}    props.role      Role that may see this portal, e.g. "librarian".
- * @param {string}    props.title     Heading shown on the page.
- * @param {ReactNode} props.children  Page content.
+ * @param {string}    props.role       Role that may see this portal, e.g. "librarian".
+ * @param {string}    props.title      Heading shown on the page.
+ * @param {boolean}   props.showTitle  Set false when the page draws its own header (the circulation desk).
+ * @param {ReactNode} props.children   Page content.
  */
-export default function PortalShell({ role, title, children }) {
+export default function PortalShell({ role, title, showTitle = true, children }) {
   return (
     <RoleGuard allowedRole={role}>
-      <ShellFrame role={role} title={title}>
+      <ShellFrame role={role} title={title} showTitle={showTitle}>
         {children}
       </ShellFrame>
     </RoleGuard>
   );
 }
 
-function ShellFrame({ role, title, children }) {
+function ShellFrame({ role, title, showTitle, children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [session, setSession] = useState(null);
@@ -58,12 +59,23 @@ function ShellFrame({ role, title, children }) {
     <div className={`app-shell ${theme}`}>
       <header className="topbar-wrap">
         <div className="topbar-inner">
-          <div className="brand">
-            <Link href="/login" className="brand-name" style={{ textDecoration: 'none' }}>The Modern Archive</Link>
-            <span className="brand-sub">{PORTAL_LABEL[role]}</span>
+          <div className="topbar-row">
+            <div className="brand">
+              <Link href="/login" className="brand-name" style={{ textDecoration: 'none' }}>The Modern Archive</Link>
+              <span className="brand-sub">{PORTAL_LABEL[role]}</span>
+            </div>
+
+            <div className="user-chip">
+              <ClockBadge />
+              <NotificationBell userId={session?.userId} />
+              <span className="avatar" aria-hidden="true">{initials}</span>
+              <button className="btn btn-secondary btn-small" type="button" onClick={handleLogout}>
+                Log out
+              </button>
+            </div>
           </div>
 
-          <nav aria-label="Portal navigation">
+          <nav aria-label="Portal navigation" className="topbar-nav">
             <ul className="nav-list">
               {items.map((item) => {
                 const href = item.slug ? `/portal/${role}/${item.slug}` : `/portal/${role}`;
@@ -78,20 +90,11 @@ function ShellFrame({ role, title, children }) {
               })}
             </ul>
           </nav>
-
-          <div className="user-chip">
-            <ClockBadge />
-            <NotificationBell userId={session?.userId} />
-            <span className="avatar" aria-hidden="true">{initials}</span>
-            <button className="btn btn-secondary btn-small" type="button" onClick={handleLogout}>
-              Log out
-            </button>
-          </div>
         </div>
       </header>
 
       <div className="content">
-        <h1>{title}</h1>
+        {showTitle && <h1>{title}</h1>}
         <main className="page">{children}</main>
       </div>
     </div>
