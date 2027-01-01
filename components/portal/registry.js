@@ -1,18 +1,20 @@
 // Which component shows for each /portal/<role>/<section> page. Keys are "role/section".
-import MyLoans from '@/components/portal/member/MyLoans';
-import HistoryFines from '@/components/portal/member/HistoryFines';
-import Ebooks from '@/components/portal/member/Ebooks';
-import Ratings from '@/components/portal/member/Ratings';
-import SuggestBook from '@/components/portal/member/SuggestBook';
-import Notices from '@/components/portal/member/Notices';
-import Profile from '@/components/portal/member/Profile';
+import Accounts from '@/components/portal/admin/Accounts';
+import Rules from '@/components/portal/admin/Rules';
+import Categories from '@/components/portal/admin/Categories';
+import Waivers from '@/components/portal/admin/Waivers';
+import OrderApprovals from '@/components/portal/admin/OrderApprovals';
+import Announcements from '@/components/portal/admin/Announcements';
+import Reports from '@/components/portal/admin/Reports';
+import AuditLog from '@/components/portal/admin/AuditLog';
 
 export const SECTION_COMPONENTS = {
-  'member/loans': MyLoans,
-  'member/history': HistoryFines,
-  'member/ebooks': Ebooks,
-  'member/ratings': Ratings,
-  'member/suggest': SuggestBook,
-  'member/notices': Notices,
-  'member/profile': Profile,
+  'admin/accounts': Accounts,
+  'admin/rules': Rules,
+  'admin/categories': Categories,
+  'admin/waivers': Waivers,
+  'admin/orders': OrderApprovals,
+  'admin/announcements': Announcements,
+  'admin/reports': Reports,
+  'admin/audit': AuditLog,
 };
