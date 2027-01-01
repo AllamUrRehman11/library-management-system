@@ -32,6 +32,10 @@
     "lostProcessingFee": 300,
     "reservationHoldDays": 3,
     "unpaidFineThreshold": 200,
-    "waiverApprovalAmount": 500
+    "waiverApprovalAmount": 500,
+    "dueSoonDays": 2,
+    "purchaseApprovalAmount": 5000,
+    "ebookAccessDays": 14,
+    "ebookReaderLimit": 2
   }
 }

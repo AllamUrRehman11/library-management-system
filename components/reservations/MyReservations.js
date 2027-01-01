@@ -82,7 +82,7 @@ export default function MyReservations() {
         <EmptyState
           icon="🔖"
           title="No reservations yet"
-          text="Find a book with no copy on the shelf in Browse books, and reserve it there."
+          text="Find a book with no copy on the shelf in the Library, and reserve it there."
         />
       )}
 

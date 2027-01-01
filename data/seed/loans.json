@@ -1,0 +1,41 @@
+[
+  {
+    "id": "L001",
+    "memberId": "U003",
+    "copyId": "C002",
+    "titleId": "T001",
+    "state": "active",
+    "issuedAt": "2026-12-14T09:00:00.000Z",
+    "dueAt": "2026-12-28T00:00:00.000Z",
+    "returnedAt": null,
+    "renewals": 0,
+    "dueSoonNotified": true,
+    "overdueNotified": false
+  },
+  {
+    "id": "L002",
+    "memberId": "U003",
+    "copyId": "C006",
+    "titleId": "T004",
+    "state": "active",
+    "issuedAt": "2026-12-20T09:00:00.000Z",
+    "dueAt": "2027-01-04T00:00:00.000Z",
+    "returnedAt": null,
+    "renewals": 0,
+    "dueSoonNotified": false,
+    "overdueNotified": false
+  },
+  {
+    "id": "L003",
+    "memberId": "U003",
+    "copyId": "C014",
+    "titleId": "T008",
+    "state": "active",
+    "issuedAt": "2026-12-26T09:00:00.000Z",
+    "dueAt": "2027-01-09T00:00:00.000Z",
+    "returnedAt": null,
+    "renewals": 0,
+    "dueSoonNotified": false,
+    "overdueNotified": false
+  }
+]

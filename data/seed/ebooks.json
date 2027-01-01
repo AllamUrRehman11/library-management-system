@@ -1,0 +1,16 @@
+[
+  {
+    "id": "E001",
+    "titleId": "T005",
+    "readerLimit": 2,
+    "expiresOn": "2027-12-31",
+    "readers": []
+  },
+  {
+    "id": "E002",
+    "titleId": "T007",
+    "readerLimit": 2,
+    "expiresOn": "2027-12-31",
+    "readers": []
+  }
+]

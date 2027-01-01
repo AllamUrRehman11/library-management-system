@@ -1,0 +1,14 @@
+[
+  {
+    "id": "V001",
+    "name": "Book Hub Distributors",
+    "contact": "sales@bookhub.example",
+    "createdAt": "2026-01-10T00:00:00.000Z"
+  },
+  {
+    "id": "V002",
+    "name": "Campus Academic Press",
+    "contact": "orders@campuspress.example",
+    "createdAt": "2026-01-10T00:00:00.000Z"
+  }
+]
