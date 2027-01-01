@@ -1,21 +1,18 @@
 'use client';
 
-// Login page. Shows the form and the demo accounts (demo only).
-// It calls authService and never touches storage directly.
+// Welcome page (the first page of the app). Video 1 plays behind an animated title.
+// When the title finishes, the "Log in" button appears. Clicking it opens the sign-in page.
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService, ROLE_HOME } from '@/lib/services/auth-service';
-import usersSeed from '@/data/seed/users.json';
 
-export default function LoginPage() {
+const TITLE_LETTERS = 'Welcome to the Library'.split('');
+
+export default function WelcomePage() {
   const router = useRouter();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
 
-  // If someone is already logged in, skip the form and go to their portal.
+  // A user who is already logged in goes straight to their portal.
   useEffect(() => {
     const session = authService.getSession();
     if (session && ROLE_HOME[session.role]) {
@@ -23,69 +20,36 @@ export default function LoginPage() {
     }
   }, [router]);
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setError('');
-    setSubmitting(true);
-
-    try {
-      const session = await authService.login(username, password);
-      router.push(ROLE_HOME[session.role]);
-    } catch (err) {
-      // ServiceError messages are written for users. Anything else gets a generic message.
-      setError(err.message || 'Something went wrong. Please try again.');
-      setSubmitting(false);
-    }
-  }
-
   return (
-    <main className="page-center">
-      <section className="card">
-        <h1>Library Login</h1>
+    <main className="lib-scene lib-welcome">
+      {/* Video 1: students walking. Put the file at public/videos/welcome.mp4 */}
+      <video className="lib-video" src="/videos/welcome.mp4" autoPlay muted loop playsInline aria-hidden="true" />
+      <div className="lib-overlay" aria-hidden="true" />
+      <div className="lib-dust" aria-hidden="true">
+        {Array.from({ length: 14 }).map((_, index) => (
+          <span key={index} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${index * 0.6}s` }} />
+        ))}
+      </div>
 
-        {error && <p className="error" role="alert">{error}</p>}
+      <section className="lib-content">
+        <h1 className="lib-title" aria-label="Welcome to the Library">
+          {TITLE_LETTERS.map((letter, index) => (
+            <span
+              key={index}
+              className="lib-letter"
+              style={{ animationDelay: `${index * 0.07}s` }}
+              aria-hidden="true"
+            >
+              {letter === ' ' ? '\u00A0' : letter}
+            </span>
+          ))}
+        </h1>
 
-        <form onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="username">Username</label>
-            <input
-              id="username"
-              name="username"
-              autoComplete="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-          </div>
+        <p className="lib-subtitle">Books, borrowing and reservations, all in one place.</p>
 
-          <div className="field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button className="btn" type="submit" disabled={submitting}>
-            {submitting ? 'Logging in...' : 'Log in'}
-          </button>
-        </form>
-
-        <div className="demo-list">
-          <p>Demo accounts (for testing only):</p>
-          <ul>
-            {usersSeed.map((user) => (
-              <li key={user.id}>
-                <code>{user.username}</code> / <code>{user.password}</code> ({user.fullName})
-              </li>
-            ))}
-          </ul>
-        </div>
+        <button type="button" className="lib-btn lib-btn-reveal" onClick={() => router.push('/login/sign-in')}>
+          Log in
+        </button>
       </section>
     </main>
   );
