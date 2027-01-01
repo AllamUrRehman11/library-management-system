@@ -1,10 +1,12 @@
 'use client';
 
-// CatalogueView: search, category filter and the title grid.
-// It calls catalogService only. The search waits 250 ms after typing, to avoid a request per key press.
+// CatalogueView: search, category filter, the title grid, and (for members) reserving a title.
+// It calls the services only. The search waits 250 ms after typing, to avoid a request per key press.
 
 import { useEffect, useState } from 'react';
 import { catalogService } from '@/lib/services/catalog-service';
+import { reservationService } from '@/lib/services/reservation-service';
+import { authService } from '@/lib/services/auth-service';
 import TitleCard from '@/components/catalogue/TitleCard';
 import EmptyState from '@/components/ui/EmptyState';
 
@@ -17,6 +19,8 @@ export default function CatalogueView({ role }) {
   // null means "still loading", an array means "loaded" (possibly empty).
   const [titles, setTitles] = useState(null);
   const [error, setError] = useState('');
+  const [reservingId, setReservingId] = useState(null);
+  const [notice, setNotice] = useState(null); // { type: 'ok' | 'error', text }
 
   // Load the category list once.
   useEffect(() => {
@@ -60,6 +64,23 @@ export default function CatalogueView({ role }) {
     };
   }, [debouncedQuery, categoryId, availableOnly]);
 
+  // A member joins the queue for a title that has no free copy.
+  async function handleReserve(titleId) {
+    const session = authService.getSession();
+    if (!session) return;
+
+    setReservingId(titleId);
+    setNotice(null);
+    try {
+      const result = await reservationService.reserve({ memberId: session.userId, titleId });
+      setNotice({ type: 'ok', text: `Reserved. You are number ${result.position} in the queue.` });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message });
+    } finally {
+      setReservingId(null);
+    }
+  }
+
   return (
     <section>
       <div className="toolbar panel">
@@ -96,6 +117,7 @@ export default function CatalogueView({ role }) {
         </label>
       </div>
 
+      {notice && <p className={notice.type === 'ok' ? 'notice notice-ok' : 'error'}>{notice.text}</p>}
       {error && <p className="error">{error}</p>}
 
       {titles === null && (
@@ -113,7 +135,14 @@ export default function CatalogueView({ role }) {
       {titles && titles.length > 0 && (
         <div className="title-grid">
           {titles.map((item, index) => (
-            <TitleCard key={item.id} item={item} role={role} delay={Math.min(index * 60, 600)} />
+            <TitleCard
+              key={item.id}
+              item={item}
+              role={role}
+              delay={Math.min(index * 60, 600)}
+              onReserve={handleReserve}
+              reserving={reservingId === item.id}
+            />
           ))}
         </div>
       )}
