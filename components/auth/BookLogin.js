@@ -176,7 +176,7 @@ export default function BookLogin() {
           <div className="book-leaf leaf-1" />
           <div className="book-leaf leaf-2" />
           <div className="book-leaf leaf-3" />
-          <div className="book-cover">
+          <div className="book-lid">
             <div className="book-face book-front">
               <h1>The Modern Archive</h1>
               <p>Open a book, open a world.</p>
