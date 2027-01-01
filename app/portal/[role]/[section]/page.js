@@ -23,7 +23,7 @@ export default function SectionPage() {
   }
 
   return (
-    <PortalShell role={role} title={item.label}>
+    <PortalShell role={role} title={item.label} showTitle={!item.bare}>
       <Component />
     </PortalShell>
   );

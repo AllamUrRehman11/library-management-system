@@ -143,10 +143,10 @@ label { font-size: .88rem; color: var(--muted); }
   background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.topbar-inner {
-  max-width: 1200px; margin: auto; padding: 12px 20px;
-  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-}
+.topbar-inner { max-width: 1200px; margin: auto; padding: 12px 20px; display: grid; gap: 12px; }
+/* Row 1: brand on the left, user controls on the right. Row 2: the portal's pages. */
+.topbar-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.topbar-nav { border-top: 1px solid var(--line); padding-top: 10px; }
 .brand { display: grid; line-height: 1.1; }
 .brand-name { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--gold-bright); }
 .brand-sub { color: var(--gold); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
@@ -252,6 +252,8 @@ dialog::backdrop { background: #03060fd0; }
 
 /* ---------- Librarian desk (circulation) ---------- */
 .desk-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.desk-title h1 { margin: 0; font-size: 2rem; }
+.desk-title p { color: var(--gold); margin: 0; }
 .tabs {
   display: flex; gap: 6px; align-items: center; background: var(--panel); border: 1px solid var(--line);
   border-radius: 40px; padding: 6px 10px;
@@ -269,13 +271,13 @@ dialog::backdrop { background: #03060fd0; }
   flex: 1; text-align: center; color: var(--muted); border-top: 3px solid var(--line); padding-top: 8px; transition: .4s;
 }
 .steps span::before { counter-increment: n; content: counter(n) ". "; }
-.steps span.on { color: var(--gold-bright); border-color: var(--gold-bright); }
+.steps span.on { color: var(--gold); border-color: var(--gold); }
 .desk { display: grid; grid-template-columns: 220px 1fr 280px; gap: 18px; align-items: start; }
 @media (max-width: 860px) { .desk { grid-template-columns: 1fr; } }
 .desk-side { display: grid; gap: 10px; align-content: start; }
 .member-list { display: grid; gap: 8px; margin-top: 8px; }
 .member-list button {
-  display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 30px;
+  display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 6px;
   border: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; transition: .25s;
 }
 .member-list button:hover, .member-list button.on { border-color: var(--gold); transform: translateY(-2px); }
@@ -341,7 +343,7 @@ dialog::backdrop { background: #03060fd0; }
 }
 .copy-btn {
   width: 92px; height: 132px; border: 0; border-left: 7px solid #0005; border-radius: 3px 8px 8px 3px;
-  background: var(--k); font: 700 15px 'Playfair Display', serif; color: #f5ecd6; cursor: pointer; padding: 6px;
+  background: var(--k); font: 700 16px 'Playfair Display', serif; color: #f5ecd6; cursor: pointer; padding: 6px;
   transition: transform .25s, box-shadow .25s;
 }
 .copy-btn:hover, .copy-btn.on { transform: translateY(-14px) rotate(-3deg); box-shadow: 0 10px 22px #000, 0 0 0 2px var(--gold); }

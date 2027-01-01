@@ -157,6 +157,10 @@ export default function Circulation() {
   return (
     <>
       <div className="desk-head">
+        <div className="desk-title">
+          <h1>Circulation Desk</h1>
+          <p>Librarian Portal</p>
+        </div>
         <div className="tabs" role="tablist" aria-label="Desk mode">
           {MODES.map((name) => (
             <button key={name} type="button" role="tab" aria-selected={mode === name} className={mode === name ? 'on' : ''} onClick={() => switchMode(name)}>
