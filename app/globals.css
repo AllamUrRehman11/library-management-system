@@ -822,3 +822,254 @@ h3 {
     width: 100%;
   }
 }
+
+/* ---------- Login: library theme (walnut, parchment, brass, forest green) ---------- */
+
+.lib-scene {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(201, 162, 39, 0.25), transparent 45%),
+    linear-gradient(135deg, #2b1a10 0%, #3b2416 45%, #1f3d2e 100%);
+  color: #f6efe3;
+}
+
+.lib-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.lib-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(43, 26, 16, 0.55) 0%, rgba(31, 61, 46, 0.7) 100%);
+}
+
+/* Floating dust particles, like light in an old library */
+.lib-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lib-dust span {
+  position: absolute;
+  bottom: -20px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(246, 223, 160, 0.7);
+  box-shadow: 0 0 10px rgba(246, 223, 160, 0.8);
+  animation: dustRise 9s linear infinite;
+}
+
+@keyframes dustRise {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-110vh) translateX(30px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.lib-content {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.lib-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(36px, 7vw, 68px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+}
+
+.lib-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(24px) rotateX(-60deg);
+  animation: letterIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  background: linear-gradient(180deg, #fff6dc 10%, #c9a227 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes letterIn {
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+.lib-subtitle {
+  margin: 0;
+  font-size: 18px;
+  color: #ecd9b0;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 1.6s forwards;
+}
+
+.lib-btn {
+  display: inline-block;
+  padding: 14px 42px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c9a227, #8a6a12);
+  color: #1b120a;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.lib-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 16px 36px rgba(201, 162, 39, 0.45);
+}
+
+.lib-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.lib-btn-reveal {
+  opacity: 0;
+  animation: revealUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 2.6s forwards;
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Sign-in card */
+
+.lib-card {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 34px;
+  border-radius: 22px;
+  background: rgba(246, 239, 227, 0.96);
+  color: #2b1a10;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  animation: cardIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lib-card-title {
+  margin: 0 0 4px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  color: #3b2416;
+}
+
+.lib-card-sub {
+  margin: 0 0 22px;
+  color: #6b5a43;
+  font-size: 15px;
+}
+
+.lib-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.lib-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #3b2416;
+}
+
+.lib-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #c9b48a;
+  border-radius: 12px;
+  background: #fffdf7;
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.lib-field input:focus {
+  outline: none;
+  border-color: #1f4d3a;
+  box-shadow: 0 0 0 4px rgba(31, 77, 58, 0.18);
+}
+
+.lib-btn-full {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.lib-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fde8e4;
+  color: #8a1f11;
+  font-size: 14px;
+}
+
+.lib-link {
+  display: block;
+  margin: 18px auto 0;
+  background: none;
+  border: 0;
+  color: #1f4d3a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .lib-card {
+    padding: 28px 22px;
+  }
+}
