@@ -6,8 +6,10 @@
     "isbn": "978-0-00-000001-1",
     "categoryId": "cat-cs",
     "publishedYear": 2017,
-    "coverColor": "#6366f1",
-    "description": "Principles for structuring software so that it stays easy to change."
+    "coverColor": "#6b2737",
+    "description": "Principles for structuring software so that it stays easy to change.",
+    "price": 1850,
+    "format": "print"
   },
   {
     "id": "T002",
@@ -16,8 +18,10 @@
     "isbn": "978-0-00-000002-2",
     "categoryId": "cat-cs",
     "publishedYear": 1994,
-    "coverColor": "#8b5cf6",
-    "description": "Reusable solutions to common object-oriented design problems."
+    "coverColor": "#1f4d45",
+    "description": "Reusable solutions to common object-oriented design problems.",
+    "price": 2400,
+    "format": "print"
   },
   {
     "id": "T003",
@@ -26,8 +30,10 @@
     "isbn": "978-0-00-000003-3",
     "categoryId": "cat-cs",
     "publishedYear": 2018,
-    "coverColor": "#ec4899",
-    "description": "Improving the design of existing code without changing what it does."
+    "coverColor": "#2b3a67",
+    "description": "Improving the design of existing code without changing what it does.",
+    "price": 1650,
+    "format": "print"
   },
   {
     "id": "T004",
@@ -36,8 +42,10 @@
     "isbn": "978-0-00-000004-4",
     "categoryId": "cat-math",
     "publishedYear": 2021,
-    "coverColor": "#0ea5e9",
-    "description": "Vectors, matrices and linear transformations for beginners."
+    "coverColor": "#7a5420",
+    "description": "Vectors, matrices and linear transformations for beginners.",
+    "price": 1200,
+    "format": "print"
   },
   {
     "id": "T005",
@@ -46,8 +54,10 @@
     "isbn": "978-0-00-000005-5",
     "categoryId": "cat-eng",
     "publishedYear": 2013,
-    "coverColor": "#14b8a6",
-    "description": "Gates, flip-flops and the foundations of digital hardware."
+    "coverColor": "#4a2f55",
+    "description": "Gates, flip-flops and the foundations of digital hardware.",
+    "price": 0,
+    "format": "digital"
   },
   {
     "id": "T006",
@@ -56,8 +66,10 @@
     "isbn": "978-0-00-000006-6",
     "categoryId": "cat-lit",
     "publishedYear": 1813,
-    "coverColor": "#f59e0b",
-    "description": "A classic novel of manners, marriage and misunderstanding."
+    "coverColor": "#245066",
+    "description": "A classic novel of manners, marriage and misunderstanding.",
+    "price": 650,
+    "format": "print"
   },
   {
     "id": "T007",
@@ -66,8 +78,10 @@
     "isbn": "978-0-00-000007-7",
     "categoryId": "cat-hist",
     "publishedYear": 2011,
-    "coverColor": "#f43f5e",
-    "description": "A broad history of how humans came to dominate the planet."
+    "coverColor": "#6b2737",
+    "description": "A broad history of how humans came to dominate the planet.",
+    "price": 1100,
+    "format": "digital"
   },
   {
     "id": "T008",
@@ -76,7 +90,9 @@
     "isbn": "978-0-00-000008-8",
     "categoryId": "cat-cs",
     "publishedYear": 2010,
-    "coverColor": "#22c55e",
-    "description": "How computers talk to each other, from links to applications."
+    "coverColor": "#1f4d45",
+    "description": "How computers talk to each other, from links to applications.",
+    "price": 1900,
+    "format": "print"
   }
 ]

@@ -1,0 +1,315 @@
+'use client';
+
+// Circulation desk (FR-L4 to FR-L6, FR-L9), laid out as the desk prototype.
+// Three modes: Issue, Return, Renew. The scanner shows the chosen copy. The checklist shows every rule
+// with pass or fail before anything is saved. Each action runs through the circulation service.
+import { useEffect, useState } from 'react';
+import { circulationService } from '@/lib/services/circulation-service';
+import { accountService } from '@/lib/services/account-service';
+import { clockService } from '@/lib/services/clock-service';
+import { authService } from '@/lib/services/auth-service';
+import { useLoader } from '@/lib/hooks/useLoader';
+import { useNotice, NoticeBar } from '@/lib/hooks/useNotice';
+import { formatDate, money } from '@/lib/utils/format';
+
+const DESK_EVENTS = ['loan:changed', 'reservation:changed', 'clock:changed'];
+const MODES = ['Issue', 'Return', 'Renew'];
+const TRAY_HINT = {
+  Issue: 'Pick a book to issue',
+  Return: 'Pick the returned book',
+  Renew: 'Pick the book to renew',
+};
+
+export default function Circulation() {
+  const actor = authService.getSession();
+  const [mode, setMode] = useState('Issue');
+  const [memberId, setMemberId] = useState('');
+  const [copyId, setCopyId] = useState('');
+  const [condition, setCondition] = useState('Good');
+  const [paper, setPaper] = useState(null); // { stamp, lines } for the receipt printer
+  const [checks, setChecks] = useState([]);
+  const [checkError, setCheckError] = useState('');
+  const { notice, run, setNotice } = useNotice();
+
+  const members = useLoader(() => accountService.listMembers(actor));
+  const copies = useLoader(() => circulationService.listDeskCopies(actor), DESK_EVENTS);
+
+  const copy = copies.data?.find((c) => c.id === copyId) ?? null;
+  const member = members.data?.find((m) => m.id === memberId) ?? null;
+  const tray = (copies.data ?? []).filter((c) =>
+    mode === 'Issue' ? c.status === 'available' || c.status === 'held' : c.status === 'on_loan'
+  );
+
+  // Checklist: recalculated whenever the choice or the desk data changes. Nothing is saved here.
+  useEffect(() => {
+    let active = true;
+    setCheckError('');
+    async function load() {
+      try {
+        if (!copy) return setChecks([]);
+        if (mode === 'Issue') {
+          if (!memberId) return setChecks([]);
+          const rows = await circulationService.previewIssue({ actor, copyId, memberId });
+          if (active) setChecks(rows.map((r) => ({ text: r.ok ? r.label : r.reason || r.label, ok: r.ok })));
+        } else if (mode === 'Return') {
+          const r = await circulationService.previewReturn({ actor, copyId });
+          if (!active || !r) return;
+          setChecks([
+            { text: 'Copy is on loan', ok: true },
+            {
+              text: r.amount > 0 ? `Returned ${r.daysLate} days late. Fine PKR ${r.amount}.` : 'Returned on time. No fine.',
+              ok: true,
+            },
+          ]);
+        } else if (copy.loan) {
+          const rows = await circulationService.previewRenew({ actor, loanId: copy.loan.id });
+          if (active) setChecks(rows);
+        }
+      } catch (err) {
+        if (active) setCheckError(err.message);
+      }
+    }
+    load();
+    return () => { active = false; };
+    // copy is derived from copies.data and copyId, so those two drive the effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, memberId, copyId, copies.data]);
+
+  function resetChoice() {
+    setCopyId('');
+    setChecks([]);
+    setNotice(null);
+  }
+
+  function switchMode(next) {
+    setMode(next);
+    setMemberId('');
+    setCopyId('');
+    setPaper(null);
+    setChecks([]);
+    setNotice(null);
+  }
+
+  const allPass = checks.length > 0 && checks.every((c) => c.ok);
+  const canGo =
+    !!copy &&
+    (mode === 'Issue' ? !!memberId && allPass : mode === 'Return' ? copy.status === 'on_loan' : allPass);
+
+  async function go() {
+    if (mode === 'Issue') {
+      const result = await run(
+        () => circulationService.issue({ actor, copyId, memberId }),
+        (r) => `Issued "${r.title}".`
+      );
+      if (result) {
+        setPaper({ stamp: 'ISSUED', lines: [member?.fullName, result.title, `Due ${formatDate(result.loan.dueAt)}`] });
+        resetChoice();
+        setMemberId('');
+      }
+    } else if (mode === 'Return') {
+      const result = await run(
+        () => circulationService.returnCopy({ actor, copyId, condition }),
+        (r) => (r.fine ? `Returned. Fine PKR ${r.fine.amount}.` : 'Returned on time.')
+      );
+      if (result) {
+        setPaper({
+          stamp: 'RETURNED',
+          lines: [copy.loan?.memberName, copy.titleName, result.fine ? `Fine ${money(result.fine.amount)}` : 'No fine'],
+        });
+        resetChoice();
+      }
+    } else {
+      const result = await run(
+        () => circulationService.renew({ actor, loanId: copy.loan.id }),
+        'Renewed. The new due date is set.'
+      );
+      if (result) {
+        setPaper({ stamp: 'RENEWED', lines: [copy.loan.memberName, copy.titleName, `New due ${formatDate(result.dueAt)}`] });
+        resetChoice();
+      }
+    }
+  }
+
+  async function markLost() {
+    await run(
+      () => circulationService.markLost({ actor, copyId }),
+      (r) => (r.fine ? `Marked lost. Charged ${money(r.fine.amount)} (book price plus processing fee).` : 'Marked lost.'),
+      resetChoice
+    );
+  }
+
+  async function markDamaged() {
+    await run(() => circulationService.markDamaged({ actor, copyId }), 'Marked damaged. It stays off the shelf until repaired.', resetChoice);
+  }
+
+  async function advanceClock() {
+    await run(() => clockService.advanceDays(5), 'Moved the demo date forward 5 days.');
+  }
+
+  const undoLabel = circulationService.peekUndo();
+  const step = [
+    mode !== 'Issue' || !!memberId,
+    !!copyId,
+    checks.length > 0,
+    !!paper,
+  ];
+
+  return (
+    <>
+      <div className="desk-head">
+        <div className="tabs" role="tablist" aria-label="Desk mode">
+          {MODES.map((name) => (
+            <button key={name} type="button" role="tab" aria-selected={mode === name} className={mode === name ? 'on' : ''} onClick={() => switchMode(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="date-pill">
+          Demo date <b>{formatDate(clockService.now())}</b>
+          <button type="button" className="btn-secondary btn-small" onClick={advanceClock}>+5 days</button>
+        </div>
+      </div>
+
+      <div className="steps" aria-label="Steps">
+        {['Member', 'Scan', 'Checks', 'Receipt'].map((label, i) => (
+          <span key={label} className={step[i] ? 'on' : ''}>{label}</span>
+        ))}
+      </div>
+
+      <div className={mode === 'Issue' ? 'desk' : 'desk desk-no-members'}>
+        {mode === 'Issue' && (
+          <section className="panel desk-side" aria-label="Members">
+            <h3>Members</h3>
+            {members.error && <p className="error">{members.error}</p>}
+            <div className="member-list">
+              {members.data?.length === 0 && <p className="muted small">No members yet.</p>}
+              {members.data?.map((m) => (
+                <button key={m.id} type="button" className={m.id === memberId ? 'on' : ''} onClick={() => { setMemberId(m.id); setNotice(null); }}>
+                  <em>{m.fullName[0]}</em>
+                  {m.fullName}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section>
+          <div className="scanner" aria-live="polite">
+            {copy ? (
+              <div className="scan-card">
+                <h2>{copy.titleName}</h2>
+                <p>
+                  {copy.status === 'on_loan' && copy.loan
+                    ? `On loan to ${copy.loan.memberName}, due ${formatDate(copy.loan.dueAt)}`
+                    : copy.heldFor
+                      ? `Held for ${copy.heldFor}`
+                      : 'On the shelf'}
+                </p>
+                <div className="barcode">*{copy.barcode}*</div>
+                <p className="small">{copy.barcode}</p>
+              </div>
+            ) : (
+              <p className="idle">
+                {mode === 'Issue' && !memberId ? 'Pick a member, then a book from the tray.' : 'Scanner ready. Pick a book from the tray.'}
+              </p>
+            )}
+          </div>
+
+          {mode === 'Issue' && member && (
+            <div className="member-card">
+              <div className="scan-card">
+                <h2>{member.fullName}</h2>
+                <p className="small">Member · {member.username}</p>
+              </div>
+            </div>
+          )}
+          {mode !== 'Issue' && copy?.loan && (
+            <div className="member-card">
+              <div className="scan-card">
+                <h2>{copy.loan.memberName}</h2>
+                <p className="small">Renewals used: {copy.loan.renewals}</p>
+              </div>
+            </div>
+          )}
+
+          {copy && (
+            <div className="scanner-foot">
+              {mode !== 'Return' && <button type="button" className="btn-secondary btn-small" onClick={markLost}>Mark lost</button>}
+              <button type="button" className="btn-secondary btn-small" onClick={markDamaged}>Mark damaged</button>
+            </div>
+          )}
+          <NoticeBar notice={notice} />
+        </section>
+
+        <section className="panel">
+          <h3>Checks</h3>
+          {checkError && <p className="error">{checkError}</p>}
+          <div className="checks">
+            {checks.length === 0 && <p className="empty-line">Pick a member and a book to see the checks.</p>}
+            {checks.map((row, i) => (
+              <p key={i} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>{row.ok ? '✅' : '❌'} {row.text}</p>
+            ))}
+          </div>
+
+          {mode === 'Return' && (
+            <div className="field" style={{ marginTop: 12 }}>
+              <label htmlFor="condition">Condition on return</label>
+              <select id="condition" className="input" value={condition} onChange={(e) => setCondition(e.target.value)}>
+                <option>Good</option>
+                <option>Damaged</option>
+              </select>
+            </div>
+          )}
+
+          <button type="button" className="btn go-btn" disabled={!canGo} onClick={go}>
+            {mode} book
+          </button>
+
+          <div className="paper-slot" />
+          <div className="paper">
+            {paper && (
+              <div className="receipt">
+                <b>THE MODERN ARCHIVE</b>
+                <br />
+                {formatDate(clockService.now())}
+                <hr />
+                {paper.lines.map((line, i) => (
+                  <div key={i}>{line}</div>
+                ))}
+                <span className="stamp ok">{paper.stamp}</span>
+              </div>
+            )}
+          </div>
+          {undoLabel && (
+            <div className="row-actions">
+              <span className="muted small">Last: {undoLabel}</span>
+              <button type="button" className="btn-secondary btn-small" onClick={() => run(() => circulationService.undoLast({ actor }), 'Last action undone.', () => setPaper(null))}>
+                Undo
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="box tray">
+        <h3>{TRAY_HINT[mode]}</h3>
+        {copies.error && <p className="error">{copies.error}</p>}
+        <div className="copies-tray">
+          {tray.length === 0 && <p className="empty-line">No books to {mode.toLowerCase()} right now.</p>}
+          {tray.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`copy-btn${c.id === copyId ? ' on' : ''}`}
+              style={{ '--k': c.coverColor }}
+              onClick={() => { setCopyId(c.id); setPaper(null); setNotice(null); }}
+            >
+              {c.titleName}
+              <small>{c.barcode}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

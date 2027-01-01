@@ -1,92 +1,92 @@
 # Library Management System
 
-A university library app with four portals (Admin, Librarian, Member, Acquisitions Officer). It is **frontend only**: data starts as JSON seed files and every change is kept in browser storage (`localStorage`). There is no database and no backend server.
+CS-414 Software Design and Architecture project. A frontend-only Library Management System built with Next.js 15 (App Router), React 19 and JavaScript. There is no backend: data lives in JSON seed files and browser localStorage.
 
-Course: CS-414 Software Design and Architecture (Fall 2026).
-
-## Status
-
-### Day 1: Foundation
-- Next.js (App Router) project setup
-- JSON seed data for users and library rules
-- Storage adapter over `localStorage`
-- Base repository and user repository
-- Auth service (login, logout, session)
-- Role guard so each portal only opens for its own role
-- Login page with demo accounts
-
-## Run it locally
-
-Requirements: Node.js 18.18 or newer (Node 20 LTS recommended).
+## Run it
 
 ```bash
 npm install
-npm run dev
-```
-
-Open http://localhost:3000. You will be sent to the login page.
-
-To build for production:
-
-```bash
-npm run build
-npm start
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm test           # unit tests (vitest)
 ```
 
 ## Demo accounts
 
-These accounts exist only for testing. Passwords are stored in plain text in `data/seed/users.json` on purpose, because this is a frontend-only demo. Do not use real passwords here.
+| Portal | Username | Password |
+|---|---|---|
+| Admin | admin | admin123 |
+| Librarian | librarian | lib123 |
+| Member (Student) | member | member123 |
+| Acquisitions Officer | acquisitions | acq123 |
 
-| Username     | Password   | Portal                      |
-|--------------|------------|-----------------------------|
-| admin        | admin123   | Admin (`/portal/admin`)     |
-| librarian    | lib123     | Librarian (`/portal/librarian`) |
-| member       | member123  | Member (`/portal/member`)   |
-| acquisitions | acq123     | Acquisitions (`/portal/acquisitions`) |
+New members can create an account from the sign-in page ("New member? Create an account").
 
-## Folder structure
+Known limitation: passwords are stored in plain text in `data/seed/users.json` and localStorage. This is acceptable for a coursework demo and is not production practice.
 
-```
-app/                     UI only: pages and layouts (no storage access here)
-  login/                 Login page
-  portal/[role]/         One route for all portals, protected by RoleGuard
-lib/
-  guards/                RoleGuard component (blocks pages of other portals)
-  services/              Business logic and rules (auth now, more on later days)
-  repositories/          Data access. Hides JSON and storage from the services
-  storage/               Thin wrapper over localStorage
-  utils/                 Shared errors and helpers
-data/seed/               JSON seed files, loaded on first launch
-```
+## Architecture
 
-## Architecture (Day 1 view)
+Style: layered architecture with a thin Repository/Adapter persistence boundary. The UI never touches storage.
 
 ```
-UI (app/)  ->  Services (lib/services/)  ->  Repositories (lib/repositories/)  ->  Storage (lib/storage/)
-                                                    |
-                                                    +-> JSON seed (data/seed/) on first launch
+Presentation   app/, components/          React pages and components. Calls services only.
+     |
+Business       lib/services/              Use-case services (circulation, fines, acquisitions, ...)
+     |         lib/domain/                 Pure rules: state tables, fine strategies, charges, issue chain, factories
+     |         lib/commands/               Undoable circulation commands
+     |         lib/security/, lib/guards/  Role checks (service level and route level)
+     |
+Persistence    lib/repositories/          One repository per collection (BaseRepository subclasses)
+     |
+Database       lib/storage/               LocalStorageAdapter (storage boundary)
+               data/seed/*.json           Seed data (14 collections)
 ```
 
-Rule: the UI never reads or writes storage directly. It calls a service, the service calls a repository, and only the repository touches data.
+Cross-cutting: `lib/events/event-bus.js` (Observer over BroadcastChannel, so open tabs sync), `lib/services/clock-service.js` (demo clock that drives due dates), `lib/services/circulation-tick.js` (reacts to clock changes).
 
-## Design pattern in use (Day 1)
+## Design patterns
 
-| Pattern     | Where                                  | Problem it solves                                              |
-|-------------|----------------------------------------|----------------------------------------------------------------|
-| Repository  | `lib/repositories/base-repository.js`  | Services should not know whether data lives in JSON or storage. |
+| Pattern | Family | Where | Requirement it serves | What would go wrong without it |
+|---|---|---|---|---|
+| State | Behavioural | `lib/domain/state-machine.js` | Loan, copy, reservation, acquisition and waiver lifecycles | Any code could move a lost book back to "active"; invalid transitions spread across services |
+| Strategy | Behavioural | `lib/domain/fine-strategies.js`, `lib/domain/ranking-strategies.js` | Fine per member type (A3), popularity and category ranking (S9) | Each new member type or fine rule would need an `if` in the loan service |
+| Observer | Behavioural | `lib/events/event-bus.js` | Open tabs sync, clock changes trigger reservation expiry and notices | Tabs show stale data; the loan service would call reservation and notice code directly |
+| Chain of Responsibility | Behavioural | `lib/domain/issue-checks.js` | Issue rules: active member, loan limit, unpaid fines, copy available, reservation priority | One long function with mixed checks; hard to test each rule alone |
+| Command | Behavioural | `lib/domain/command.js`, `lib/commands/circulation-commands.js` | Undo the last issue, return or renewal (librarian desk) | No safe undo; snapshots would be ad hoc |
+| Decorator | Structural | `lib/domain/charges.js` | Lost book = price + processing fee (L9) | Lost-charge code would branch on fee options |
+| Facade | Structural | `lib/services/circulation-service.js` and other services | One call for issue/return/renew | Screens would coordinate many services and repeat the rules |
+| Repository | Structural | `lib/repositories/` | Data access for all collections; UI never touches storage | Storage details leak into services and UI |
+| Adapter | Structural | `lib/storage/storage.js` | localStorage behind one interface | Repositories would call `window.localStorage` directly (and could not be tested in Node) |
+| Factory | Creational | `lib/domain/factories.js` | Create accounts with validation; create print or digital titles | Validation duplicated in every form and import |
+| Singleton | Creational | `eventBus`, `clockService`, `commandHistory` | One event bus, one clock, one undo history | Two clocks or two undo stacks would disagree |
 
-What would go wrong without it: every service would parse `localStorage` and JSON itself. Switching to a real API later would mean editing every service, and bugs in data handling would show up in many places.
+Patterns from at least two families are used (behavioural, structural, creational). Design choices are also explained in `docs/` where relevant.
 
-## Error handling
+## SOLID
 
-Services throw a `ServiceError` with one of these codes: `INVALID_INPUT`, `NOT_ALLOWED`, `NOT_FOUND`, `CONFLICT`, `STORAGE_FAILED`. The UI shows the message to the user.
+- **S:** each service owns one area (fines, accounts, acquisitions). Each repository owns one collection.
+- **O:** new fine rules and ranking rules are new strategy objects; existing services are not edited.
+- **L:** repositories share the `BaseRepository` contract; subclasses do not change its behaviour.
+- **I:** small, focused service interfaces; screens import only the service they use.
+- **D:** `BaseRepository` takes its store as a parameter; `createReservationService(deps)` takes its dependencies.
 
-## Changing the library rules
+## Business rules (where they live)
 
-`data/seed/rules.json` holds the member type limits, loan periods, fine rates and library-wide rules. The values are placeholders and should be confirmed with the instructor before the rules are used in the business logic (Day 3 and later).
+- Issue limits by member type, unpaid fine threshold, active reservations: `lib/domain/issue-checks.js`
+- Fine = max(0, daysLate − graceDays) × member type rate, capped: `lib/domain/fine-strategies.js`
+- Renewal blocked when reserved or renewal limit reached: `lib/services/circulation-service.js`
+- Reserved copy held for N days then passed on: `lib/services/reservation-service.js`
+- Lost copy = book price + processing fee, leaves stock: `lib/domain/charges.js`
+- Waivers above the set amount need admin approval and are audited: `lib/services/fine-service.js`
+
+Rule values live in `data/seed/rules.json` (member types, grace days, caps, fees, thresholds).
+
+## Tests
+
+`tests/domain.test.js` (State, Strategy, Decorator, Factory, ISBN, CSV), `tests/circulation.test.js` (issue chain, returns and fines, renewals, lost books, undo, payments, waivers), `tests/acquisitions.test.js` (suggestions, orders and approval, late flags, e-book slots, ratings).
 
 ## Team
 
-- Abdul Aleem Qasim (F2024-0437)
-- Mehak Butt (F2024-0286)
-- Allam Ur Rehman Khan (F2024-0307)
+- Mehak Butt
+- Abdul Aleem Qasim
+- Allam Ur Rehman Khan
