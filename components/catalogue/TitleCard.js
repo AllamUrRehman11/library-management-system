@@ -1,7 +1,7 @@
 // TitleCard: one book in the catalogue grid.
-// Librarians see copy counts. Members see whether a copy is free (reserving arrives on Day 3).
+// Librarians see copy counts. Members see availability and can reserve a title that has no free copy.
 
-export default function TitleCard({ item, role, delay = 0 }) {
+export default function TitleCard({ item, role, delay = 0, onReserve, reserving = false }) {
   const isAvailable = item.availableCopies > 0;
 
   return (
@@ -29,9 +29,18 @@ export default function TitleCard({ item, role, delay = 0 }) {
         </div>
 
         {role === 'member' && (
-          <button className="btn btn-secondary full" type="button" disabled title="Reservations arrive on Day 3">
-            Reserve (coming soon)
-          </button>
+          isAvailable ? (
+            <p className="muted small">On the shelf. Borrow it at the desk.</p>
+          ) : (
+            <button
+              className="btn full"
+              type="button"
+              disabled={!onReserve || reserving}
+              onClick={() => onReserve?.(item.id)}
+            >
+              {reserving ? 'Reserving...' : 'Reserve this book'}
+            </button>
+          )
         )}
       </div>
     </article>
