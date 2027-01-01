@@ -1,7 +1,7 @@
 'use client';
 
 // PortalShell: the shared layout for every portal.
-// It draws the sidebar (links depend on the role), the top bar and the page area.
+// It draws the sidebar (links depend on the role), the top bar (demo date, notifications, user) and the page area.
 // RoleGuard wraps everything, so the shell is shown only to the right role.
 
 import { useEffect, useState } from 'react';
@@ -10,12 +10,14 @@ import { usePathname, useRouter } from 'next/navigation';
 import RoleGuard from '@/lib/guards/RoleGuard';
 import { authService } from '@/lib/services/auth-service';
 import { NAV_BY_ROLE } from '@/lib/config/navigation';
+import ClockBadge from '@/components/ui/ClockBadge';
+import NotificationBell from '@/components/ui/NotificationBell';
 
 /**
- * @param {object}   props
- * @param {string}   props.role     Role that may see this portal, e.g. "librarian".
- * @param {string}   props.title    Heading shown in the top bar.
- * @param {ReactNode} props.children Page content.
+ * @param {object}    props
+ * @param {string}    props.role      Role that may see this portal, e.g. "librarian".
+ * @param {string}    props.title     Heading shown in the top bar.
+ * @param {ReactNode} props.children  Page content.
  */
 export default function PortalShell({ role, title, children }) {
   return (
@@ -81,6 +83,8 @@ function ShellFrame({ role, title, children }) {
         <header className="topbar">
           <h1>{title}</h1>
           <div className="user-chip">
+            <ClockBadge />
+            <NotificationBell userId={session?.userId} />
             <span className="avatar" aria-hidden="true">
               {initials}
             </span>

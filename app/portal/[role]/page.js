@@ -8,27 +8,43 @@ import { useParams } from 'next/navigation';
 import PortalShell from '@/components/layout/PortalShell';
 import StatCard from '@/components/ui/StatCard';
 import EmptyState from '@/components/ui/EmptyState';
+import DemoClockPanel from '@/components/admin/DemoClockPanel';
 import { catalogService } from '@/lib/services/catalog-service';
+import { reservationService } from '@/lib/services/reservation-service';
+import { eventBus } from '@/lib/events/event-bus';
 import { PORTAL_TITLES } from '@/lib/config/navigation';
 
 export default function PortalHomePage() {
   const { role } = useParams();
   const title = PORTAL_TITLES[role];
   const [summary, setSummary] = useState(null);
+  const [openHolds, setOpenHolds] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
-    catalogService
-      .getSummary()
-      .then((data) => {
-        if (active) setSummary(data);
-      })
-      .catch((err) => {
-        if (active) setError(err.message);
-      });
+
+    function load() {
+      Promise.all([catalogService.getSummary(), reservationService.countOpen()])
+        .then(([data, open]) => {
+          if (!active) return;
+          setSummary(data);
+          setOpenHolds(open);
+        })
+        .catch((err) => {
+          if (active) setError(err.message);
+        });
+    }
+
+    load();
+    // Reload the numbers whenever a reservation or the demo date changes.
+    const offReservations = eventBus.subscribe('reservation:changed', load);
+    const offClock = eventBus.subscribe('clock:changed', load);
+
     return () => {
       active = false;
+      offReservations();
+      offClock();
     };
   }, []);
 
@@ -47,7 +63,7 @@ export default function PortalHomePage() {
 
       {!summary && !error && (
         <div className="stats-grid">
-          {[0, 1, 2].map((item) => (
+          {[0, 1, 2, 3].map((item) => (
             <div key={item} className="skeleton" />
           ))}
         </div>
@@ -56,10 +72,13 @@ export default function PortalHomePage() {
       {summary && (
         <div className="stats-grid">
           <StatCard label="Titles" value={summary.titles} hint="in the catalogue" delay={0} />
-          <StatCard label="Copies" value={summary.copies} hint={`${summary.available} available`} delay={80} />
+          <StatCard label="Copies" value={summary.copies} hint={`${summary.available} on the shelf`} delay={80} />
           <StatCard label="On loan" value={summary.onLoan} hint={`${summary.held} held for pickup`} delay={160} />
+          <StatCard label="Open reservations" value={openHolds ?? '...'} hint="holds and queue entries" delay={240} />
         </div>
       )}
+
+      {role === 'admin' && <DemoClockPanel />}
 
       {role === 'acquisitions' && (
         <EmptyState
