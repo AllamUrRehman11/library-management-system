@@ -564,3 +564,21 @@ dialog::backdrop { background: #03060fd0; }
 }
 .member-chips button:hover { border-color: var(--gold); }
 .member-chips button.on { background: var(--gold); color: #17213a; border-color: var(--gold); }
+
+/* Payment receipt: readable buttons on the cream paper, and print only the receipt */
+.receipt .btn-secondary, .receipt .btn {
+  color: #17213a; background: none; border: 1px solid #93701f; border-radius: 30px;
+  padding: 6px 14px; font: 600 13px Inter, sans-serif; cursor: pointer;
+}
+.receipt .btn { background: #d0aa55; }
+@media print {
+  body * { visibility: hidden; }
+  .receipt, .receipt * { visibility: visible; }
+  .receipt { position: absolute; left: 0; top: 0; width: 80mm; box-shadow: none; }
+  .no-print { display: none !important; }
+}
+
+/* Member filter: search box and status dropdown above the member chips */
+.member-filter { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.member-filter .input { flex: 1 1 220px; min-width: 0; }
+.member-filter select.input { flex: 0 1 220px; cursor: pointer; }
