@@ -534,3 +534,24 @@ dialog::backdrop { background: #03060fd0; }
   dialog[open] { position: absolute; left: 0; top: 0; border: 0; background: #fff; box-shadow: none; }
   .no-print, .receipt button, .receipt .row-actions { display: none !important; }
 }
+
+/* Member search box and its dropdown (Circulation desk) */
+.member-search { position: relative; margin-top: 8px; }
+.member-search .member-results {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin-top: 4px;
+  max-height: 260px; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--gold); border-radius: 6px;
+  box-shadow: 0 10px 24px #000;
+}
+.member-search .member-results button {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  width: 100%; padding: 9px 12px; background: none; border: 0; border-bottom: 1px solid var(--line);
+  color: inherit; text-align: left; cursor: pointer; font: 500 14px Inter, sans-serif;
+}
+.member-search .member-results button:last-child { border-bottom: 0; }
+.member-search .member-results button:hover, .member-search .member-results button[aria-selected="true"] { background: rgba(208, 170, 85, .18); }
+.member-search .member-results small { opacity: .7; }
+
+/* Book tray header with its search box */
+.tray-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.tray-search { max-width: 320px; }

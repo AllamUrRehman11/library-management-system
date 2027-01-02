@@ -169,16 +169,34 @@ export default function Circulation() {
     }
   }
 
+  // Lost and damaged copies get a receipt too, so the desk shows what happened even after the scanner resets.
   async function markLost() {
-    await run(
+    const title = copy?.titleName;
+    const barcode = copy?.barcode;
+    const result = await run(
       () => circulationService.markLost({ actor, copyId }),
-      (r) => (r.fine ? `Marked lost. Charged ${money(r.fine.amount)} (book price plus processing fee).` : 'Marked lost.'),
-      resetChoice
+      (r) => (r.fine ? `Marked lost. Charged ${money(r.fine.amount)} (book price plus processing fee).` : 'Marked lost.')
     );
+    if (result) {
+      setPaper({
+        stamp: 'LOST',
+        lines: [title, barcode, result.fine ? `Charged ${money(result.fine.amount)}` : 'No charge'],
+      });
+      resetChoice();
+    }
   }
 
   async function markDamaged() {
-    await run(() => circulationService.markDamaged({ actor, copyId }), 'Marked damaged. It stays off the shelf until repaired.', resetChoice);
+    const title = copy?.titleName;
+    const barcode = copy?.barcode;
+    const result = await run(
+      () => circulationService.markDamaged({ actor, copyId }),
+      'Marked damaged. It stays off the shelf until repaired.'
+    );
+    if (result) {
+      setPaper({ stamp: 'DAMAGED', lines: [title, barcode, 'Off the shelf until repaired'] });
+      resetChoice();
+    }
   }
 
   async function advanceClock() {
