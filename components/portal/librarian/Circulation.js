@@ -32,6 +32,9 @@ export default function Circulation() {
   const [checks, setChecks] = useState([]);
   const [checkError, setCheckError] = useState('');
   const { notice, run, setNotice } = useNotice();
+  const [memberQuery, setMemberQuery] = useState(''); // text typed in the member search box
+  const [memberOpen, setMemberOpen] = useState(false); // whether the matches dropdown is showing
+  const [trayQuery, setTrayQuery] = useState(''); // text typed in the book tray search box
 
   const members = useLoader(() => accountService.listMembers(actor));
   const copies = useLoader(() => circulationService.listDeskCopies(actor), DESK_EVENTS);
@@ -56,6 +59,25 @@ export default function Circulation() {
     mode === 'Issue' ? c.status === 'available' || c.status === 'held' : c.status === 'on_loan'
   );
 
+  // Members whose name or username contains the typed text (first 8 shown in the dropdown).
+  const memberMatches = (members.data ?? [])
+    .filter((m) => {
+      const q = memberQuery.trim().toLowerCase();
+      return !q || m.fullName.toLowerCase().includes(q) || m.username.toLowerCase().includes(q);
+    })
+    .slice(0, 8);
+
+  // Books in the tray whose title, author or barcode contains the typed text.
+  const trayShown = tray.filter((c) => {
+    const q = trayQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (c.titleName ?? '').toLowerCase().includes(q) ||
+      (c.author ?? '').toLowerCase().includes(q) ||
+      (c.barcode ?? '').toLowerCase().includes(q)
+    );
+  });
+
   // Checklist: recalculated whenever the choice or the desk data changes. Nothing is saved here.
   useEffect(() => {
     let active = true;
@@ -79,7 +101,8 @@ export default function Circulation() {
           ]);
         } else if (copy.loan) {
           const rows = await circulationService.previewRenew({ actor, loanId: copy.loan.id });
-          if (active) setChecks(rows);
+          // Renew rules come back as { label, ok }; the checklist reads { text, ok }.
+          if (active) setChecks(rows.map((r) => ({ text: r.label, ok: r.ok })));
         }
       } catch (err) {
         if (active) setCheckError(err.message);
@@ -100,6 +123,7 @@ export default function Circulation() {
   function switchMode(next) {
     setMode(next);
     setMemberId('');
+    setMemberQuery('');
     setCopyId('');
     setPaper(null);
     setChecks([]);
@@ -200,15 +224,44 @@ export default function Circulation() {
           <section className="panel desk-side" aria-label="Members">
             <h3>Members</h3>
             {members.error && <p className="error">{members.error}</p>}
-            <div className="member-list">
-              {members.data?.length === 0 && <p className="muted small">No members yet.</p>}
-              {members.data?.map((m) => (
-                <button key={m.id} type="button" className={m.id === memberId ? 'on' : ''} onClick={() => { setMemberId(m.id); setNotice(null); }}>
-                  <em>{m.fullName[0]}</em>
-                  {m.fullName}
-                </button>
-              ))}
+            {members.data?.length === 0 && <p className="muted small">No members yet.</p>}
+            <div className="member-search">
+              <input
+                className="input"
+                type="search"
+                placeholder="Type a member's name or username"
+                aria-label="Search members"
+                autoComplete="off"
+                value={memberQuery}
+                onChange={(e) => { setMemberQuery(e.target.value); setMemberOpen(true); }}
+                onFocus={() => setMemberOpen(true)}
+                onBlur={() => setMemberOpen(false)}
+              />
+              {memberOpen && (
+                <div className="member-results" role="listbox" aria-label="Matching members">
+                  {memberMatches.length === 0 && <p className="muted small">No member matches.</p>}
+                  {memberMatches.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="option"
+                      aria-selected={m.id === memberId}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setMemberId(m.id);
+                        setMemberQuery(m.fullName);
+                        setMemberOpen(false);
+                        setNotice(null);
+                      }}
+                    >
+                      <span>{m.fullName}</span>
+                      <small>{m.username}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+            {member && <p className="small muted">Selected: {member.fullName}</p>}
           </section>
         )}
 
@@ -313,11 +366,22 @@ export default function Circulation() {
       </div>
 
       <section className="box tray">
-        <h3>{TRAY_HINT[mode]}</h3>
+        <div className="tray-head">
+          <h3>{TRAY_HINT[mode]}</h3>
+          <input
+            className="input tray-search"
+            type="search"
+            placeholder="Search title, author or barcode"
+            aria-label="Search books"
+            value={trayQuery}
+            onChange={(e) => setTrayQuery(e.target.value)}
+          />
+        </div>
         {copies.error && <p className="error">{copies.error}</p>}
         <div className="copies-tray">
           {tray.length === 0 && <p className="empty-line">No books to {mode.toLowerCase()} right now.</p>}
-          {tray.map((c) => (
+          {tray.length > 0 && trayShown.length === 0 && <p className="empty-line">No book matches "{trayQuery}".</p>}
+          {trayShown.map((c) => (
             <button
               key={c.id}
               type="button"
