@@ -369,6 +369,9 @@ export default function Circulation() {
                   <div key={i}>{line}</div>
                 ))}
                 <span className="stamp ok">{paper.stamp}</span>
+                <div className="row-actions no-print">
+                  <button type="button" className="btn-secondary btn-small" onClick={() => window.print()}>Print slip</button>
+                </div>
               </div>
             )}
           </div>
