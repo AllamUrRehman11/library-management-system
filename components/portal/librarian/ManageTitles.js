@@ -23,6 +23,8 @@ export default function ManageTitles() {
   const [selected, setSelected] = useState(null);
   const [copyForm, setCopyForm] = useState({ shelfLocation: 'CS-A1', condition: 'Good' });
   const [importReport, setImportReport] = useState(null);
+  const [query, setQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
   const { notice, run } = useNotice();
   const detail = useLoader(() => (selected ? catalogService.getTitle(selected) : Promise.resolve(null)), CATALOGUE_EVENTS, [selected]);
 
@@ -48,6 +50,14 @@ export default function ManageTitles() {
     win.document.write(`<html><head><title>Labels</title><style>.label{border:1px dashed #333;width:220px;padding:8px;margin:6px;display:inline-block;font:12px sans-serif}</style></head><body>${labels}<script>window.print()</script></body></html>`);
     win.document.close();
   }
+
+  // Search by title, author or ISBN, and narrow by print or e-book, so long lists are easy to scan.
+  const needle = query.trim().toLowerCase();
+  const shownTitles = (titles.data ?? []).filter((t) => {
+    const textMatch = !needle || [t.title, t.author, t.isbn ?? ''].some((v) => v.toLowerCase().includes(needle));
+    const typeMatch = typeFilter === 'all' || (typeFilter === 'digital' ? t.format === 'digital' : t.format !== 'digital');
+    return textMatch && typeMatch;
+  });
 
   return (
     <>
@@ -94,11 +104,32 @@ export default function ManageTitles() {
       <Section title="Titles and copies">
         {titles.data?.length === 0 && <NoRows />}
         {titles.data?.length > 0 && (
+          <>
+            <div className="member-filter">
+              <input
+                className="input"
+                type="search"
+                placeholder="Search by title, author or ISBN"
+                aria-label="Search titles"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <select className="input" aria-label="Filter by type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+                <option value="all">All types</option>
+                <option value="print">Print books</option>
+                <option value="digital">E-books</option>
+              </select>
+            </div>
+            <p className="small muted">Showing {shownTitles.length} of {titles.data.length} titles</p>
+            {shownTitles.length === 0 && <NoRows text="No titles match this search or type." />}
+          </>
+        )}
+        {shownTitles.length > 0 && (
           <div className="table-wrap">
             <table className="data-table">
               <thead><tr><th>Title</th><th>Author</th><th>Type</th><th>Copies</th><th>Price</th><th>Actions</th></tr></thead>
               <tbody>
-                {titles.data.map((t) => (
+                {shownTitles.map((t) => (
                   <tr key={t.id}>
                     <td>{t.title}</td>
                     <td>{t.author}</td>
