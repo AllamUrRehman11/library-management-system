@@ -30,7 +30,6 @@ export default function Overview({ role }) {
     <>
       <section className="welcome">
         <h2>Welcome back{actor?.fullName ? `, ${actor.fullName}` : ''}</h2>
-        {role !== 'librarian' && <p className="muted">Here is what matters in your portal right now.</p>}
       </section>
       {stats.error && <p className="error">{stats.error}</p>}
       {stats.data && (
