@@ -6,7 +6,7 @@
 // A lost book shows the charge (price plus the processing fee) before the second click confirms it.
 import { useEffect, useRef, useState } from 'react';
 import { circulationService } from '@/lib/services/circulation-service';
-import { fineService } from '@/lib/services/fine-service';
+import { fineService, outstandingTotal } from '@/lib/services/fine-service';
 import { reservationService } from '@/lib/services/reservation-service';
 import { accountService } from '@/lib/services/account-service';
 import { catalogService } from '@/lib/services/catalog-service';
@@ -26,6 +26,8 @@ export default function MemberLookup() {
   const [reason, setReason] = useState('');
   const [receipt, setReceipt] = useState(null);
   const [armedLost, setArmedLost] = useState(null); // loan id waiting for a second click
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
   const { notice, run } = useNotice();
   const dialogRef = useRef(null);
 
@@ -45,6 +47,27 @@ export default function MemberLookup() {
   const holds = useLoader(() => reservationService.listActive(), LEDGER_EVENTS);
   const titles = useLoader(() => catalogService.listTitles(), LEDGER_EVENTS);
   const rules = useLoader(() => rulesService.getRules(actor));
+  const everyLoan = useLoader(() => circulationService.listLoans(actor, { activeOnly: true }), LEDGER_EVENTS);
+
+  // Filter the member list by status, so the librarian does not have to open each member one by one.
+  const statusOf = (id) => ({
+    owes: outstandingTotal(id) > 0,
+    overdue: (everyLoan.data ?? []).some((l) => l.memberId === id && l.overdue),
+    hasLoans: (everyLoan.data ?? []).some((l) => l.memberId === id),
+    inQueue: (holds.data ?? []).some((h) => h.memberId === id),
+  });
+  const FILTERS = {
+    all: () => true,
+    owes: (s) => s.owes,
+    overdue: (s) => s.overdue,
+    loans: (s) => s.hasLoans,
+    queue: (s) => s.inQueue,
+  };
+  const needle = query.trim().toLowerCase();
+  const shownMembers = (members.data ?? []).filter((m) => {
+    const nameMatch = !needle || m.fullName.toLowerCase().includes(needle) || (m.username ?? '').toLowerCase().includes(needle);
+    return nameMatch && FILTERS[filter](statusOf(m.id));
+  });
 
   const priceOf = Object.fromEntries((titles.data ?? []).map((t) => [t.id, t.price]));
   const lostFee = rules.data?.library?.lostProcessingFee ?? 0;
@@ -122,8 +145,26 @@ export default function MemberLookup() {
       <section className="panel">
         <h3>Members</h3>
         {members.error && <p className="error">{members.error}</p>}
+        <div className="member-filter">
+          <input
+            className="input"
+            type="search"
+            placeholder="Search by name or username"
+            aria-label="Search members"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select className="input" aria-label="Filter members" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="all">All members</option>
+            <option value="owes">Owe fines</option>
+            <option value="overdue">Have overdue books</option>
+            <option value="loans">Have books on loan</option>
+            <option value="queue">In a reservation queue</option>
+          </select>
+        </div>
+        <p className="small muted">Showing {shownMembers.length} of {members.data?.length ?? 0} members</p>
         <div className="member-chips">
-          {members.data?.map((m) => (
+          {shownMembers.map((m) => (
             <button
               key={m.id}
               type="button"
@@ -137,6 +178,7 @@ export default function MemberLookup() {
               {m.fullName}
             </button>
           ))}
+          {shownMembers.length === 0 && <p className="muted">No members match this search or filter.</p>}
         </div>
       </section>
 
