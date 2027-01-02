@@ -141,7 +141,7 @@
     "barcode": "LIB-000020",
     "condition": "Good",
     "shelfLocation": "CS-B1",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C021",
@@ -165,7 +165,7 @@
     "barcode": "LIB-000023",
     "condition": "Good",
     "shelfLocation": "CS-B4",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C024",
@@ -189,7 +189,7 @@
     "barcode": "LIB-000026",
     "condition": "Good",
     "shelfLocation": "CS-C3",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C027",
@@ -213,7 +213,7 @@
     "barcode": "LIB-000029",
     "condition": "Good",
     "shelfLocation": "CS-D2",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C030",
@@ -237,7 +237,7 @@
     "barcode": "LIB-000032",
     "condition": "Good",
     "shelfLocation": "CS-A1",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C033",
@@ -261,7 +261,7 @@
     "barcode": "LIB-000035",
     "condition": "Good",
     "shelfLocation": "CS-A4",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C036",
@@ -285,7 +285,7 @@
     "barcode": "LIB-000038",
     "condition": "Good",
     "shelfLocation": "MT-A1",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C039",
@@ -309,7 +309,7 @@
     "barcode": "LIB-000041",
     "condition": "Good",
     "shelfLocation": "MT-A4",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C042",
@@ -333,7 +333,7 @@
     "barcode": "LIB-000044",
     "condition": "Good",
     "shelfLocation": "MT-B3",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C045",
@@ -357,7 +357,7 @@
     "barcode": "LIB-000047",
     "condition": "Good",
     "shelfLocation": "MT-C2",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C048",
@@ -381,7 +381,7 @@
     "barcode": "LIB-000050",
     "condition": "Good",
     "shelfLocation": "MT-D1",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C051",
@@ -405,7 +405,7 @@
     "barcode": "LIB-000053",
     "condition": "Good",
     "shelfLocation": "EN-A3",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C054",
@@ -429,7 +429,7 @@
     "barcode": "LIB-000056",
     "condition": "Good",
     "shelfLocation": "EN-B2",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C057",
@@ -453,7 +453,7 @@
     "barcode": "LIB-000059",
     "condition": "Good",
     "shelfLocation": "EN-C1",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C060",
@@ -477,7 +477,7 @@
     "barcode": "LIB-000062",
     "condition": "Good",
     "shelfLocation": "LT-A1",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C063",
@@ -501,7 +501,7 @@
     "barcode": "LIB-000065",
     "condition": "Good",
     "shelfLocation": "LT-A4",
-    "status": "available"
+    "status": "on_loan"
   },
   {
     "id": "C066",
