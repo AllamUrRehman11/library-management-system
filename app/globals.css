@@ -582,3 +582,13 @@ dialog::backdrop { background: #03060fd0; }
 .member-filter { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .member-filter .input { flex: 1 1 220px; min-width: 0; }
 .member-filter select.input { flex: 0 1 220px; cursor: pointer; }
+
+/* E-books: each title slides in, reader slots fill in one by one */
+.ebook-row { padding: 14px 0; border-bottom: 1px solid var(--line); animation: slide .5s both; }
+.ebook-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.ebook-slots { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.slot-dot {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--gold);
+  background: transparent; animation: pop .4s both;
+}
+.slot-dot.taken { background: var(--gold-bright); box-shadow: 0 0 12px #d0aa5566; animation: pop .4s both, breathe 2.4s ease-in-out .6s infinite; }

@@ -14,12 +14,23 @@ export default function EbooksDesk() {
     <Section title="E-books" hint="Add a digital title from Manage titles. A reader takes one of the slots for a set number of days.">
       {ebooks.error && <p className="error">{ebooks.error}</p>}
       {ebooks.data?.length === 0 && <NoRows />}
-      {ebooks.data?.map((e) => (
-        <div key={e.id} className="toolbar">
-          <strong>{e.titleName}</strong>
-          <span>{e.slotsInUse}/{e.readerLimit} slots in use</span>
-          <span className="muted small">expires {formatDate(e.expiresOn)}</span>
-          {e.expired ? <Badge tone="expired">Expired</Badge> : <Badge tone="available">Open</Badge>}
+      {ebooks.data?.map((e, i) => (
+        <div key={e.id} className="ebook-row" style={{ animationDelay: `${i * 0.12}s` }}>
+          <div className="ebook-head">
+            <strong>{e.titleName}</strong>
+            <span className="muted small">expires {formatDate(e.expiresOn)}</span>
+            {e.expired ? <Badge tone="expired">Expired</Badge> : <Badge tone="available">Open</Badge>}
+          </div>
+          <div className="ebook-slots" aria-label={`${e.slotsInUse} of ${e.readerLimit} reader slots in use`}>
+            {Array.from({ length: e.readerLimit }, (_, k) => (
+              <span
+                key={k}
+                className={`slot-dot${k < e.slotsInUse ? ' taken' : ''}`}
+                style={{ animationDelay: `${i * 0.12 + k * 0.15 + 0.2}s` }}
+              />
+            ))}
+            <span className="small">{e.slotsInUse}/{e.readerLimit} slots in use</span>
+          </div>
         </div>
       ))}
     </Section>
