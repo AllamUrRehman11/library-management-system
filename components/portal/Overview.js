@@ -9,7 +9,6 @@ import { announcementService } from '@/lib/services/announcement-service';
 import { recommendationService } from '@/lib/services/recommendation-service';
 import { acquisitionService } from '@/lib/services/acquisition-service';
 import { fineService } from '@/lib/services/fine-service';
-import Link from 'next/link';
 import { authService } from '@/lib/services/auth-service';
 import { useLoader } from '@/lib/hooks/useLoader';
 import StatCard from '@/components/ui/StatCard';
@@ -62,13 +61,6 @@ export default function Overview({ role }) {
 
       {role === 'librarian' && (
         <>
-          <div className="quick-actions">
-            <Link href="/portal/librarian/circulation" className="btn btn-small">Circulation desk</Link>
-            <Link href="/portal/librarian/members" className="btn-secondary btn-small">Members and holds</Link>
-            <Link href="/portal/librarian/reservations" className="btn-secondary btn-small">Reservations</Link>
-            <Link href="/portal/librarian/fines" className="btn-secondary btn-small">Fines and waivers</Link>
-            <Link href="/portal/librarian/titles" className="btn-secondary btn-small">Manage titles</Link>
-          </div>
           {desk.error && <p className="error">{desk.error}</p>}
           <div className="two-col">
             <Section title="Overdue books" hint="Most days late first.">
