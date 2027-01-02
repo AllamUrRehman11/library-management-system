@@ -147,11 +147,11 @@ export default function CatalogueView({ role }) {
 
               {role === 'member' && available > 0 && (
                 <div className="shelf-hint">
-                  <strong>Ye kitab shelf par maujood hai.</strong>
+                  <strong>This book is on the shelf.</strong>
                   <span className="small">
-                    Desk par librarian ko bataayein, woh aap ko issue kar denge.
+                    Ask the librarian at the desk and they will issue it to you.
                     {selected.copies.find((c) => c.status === 'available')?.shelfLocation &&
-                      ` Shelf: ${selected.copies.find((c) => c.status === 'available').shelfLocation}.`}
+                      ` Shelf location: ${selected.copies.find((c) => c.status === 'available').shelfLocation}.`}
                   </span>
                 </div>
               )}
