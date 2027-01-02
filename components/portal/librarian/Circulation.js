@@ -8,6 +8,8 @@ import { circulationService } from '@/lib/services/circulation-service';
 import { accountService } from '@/lib/services/account-service';
 import { clockService } from '@/lib/services/clock-service';
 import { authService } from '@/lib/services/auth-service';
+import { rulesService } from '@/lib/services/rules-service';
+import { fineService } from '@/lib/services/fine-service';
 import { useLoader } from '@/lib/hooks/useLoader';
 import { useNotice, NoticeBar } from '@/lib/hooks/useNotice';
 import { formatDate, money } from '@/lib/utils/format';
@@ -33,6 +35,20 @@ export default function Circulation() {
 
   const members = useLoader(() => accountService.listMembers(actor));
   const copies = useLoader(() => circulationService.listDeskCopies(actor), DESK_EVENTS);
+  const rules = useLoader(() => rulesService.getRules(actor));
+  const [owed, setOwed] = useState(0);
+
+  // The member card shows how much the chosen member still owes. Reloads after each desk action.
+  useEffect(() => {
+    let active = true;
+    if (!memberId) return undefined;
+    fineService
+      .listForMember(actor, memberId)
+      .then((list) => { if (active) setOwed(list.reduce((sum, f) => sum + (f.owed ?? 0), 0)); })
+      .catch(() => {});
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memberId, copies.data]);
 
   const copy = copies.data?.find((c) => c.id === copyId) ?? null;
   const member = members.data?.find((m) => m.id === memberId) ?? null;
@@ -104,7 +120,6 @@ export default function Circulation() {
       if (result) {
         setPaper({ stamp: 'ISSUED', lines: [member?.fullName, result.title, `Due ${formatDate(result.loan.dueAt)}`] });
         resetChoice();
-        setMemberId('');
       }
     } else if (mode === 'Return') {
       const result = await run(
@@ -213,9 +228,7 @@ export default function Circulation() {
                 <p className="small">{copy.barcode}</p>
               </div>
             ) : (
-              <p className="idle">
-                {mode === 'Issue' && !memberId ? 'Pick a member, then a book from the tray.' : 'Scanner ready. Pick a book from the tray.'}
-              </p>
+              <p className="idle">Scanner ready. Pick a book from the tray.</p>
             )}
           </div>
 
@@ -223,7 +236,11 @@ export default function Circulation() {
             <div className="member-card">
               <div className="scan-card">
                 <h2>{member.fullName}</h2>
-                <p className="small">Member · {member.username}</p>
+                <p>
+                  {rules.data?.memberTypes.find((t) => t.id === member.memberType)?.label ?? 'Member'} · limit{' '}
+                  {rules.data?.memberTypes.find((t) => t.id === member.memberType)?.borrowLimit ?? '-'} · fines {money(owed)}
+                </p>
+                <div className="barcode">*{member.username.toUpperCase()}*</div>
               </div>
             </div>
           )}
