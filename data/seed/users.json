@@ -34,5 +34,185 @@
     "role": "acquisitions",
     "memberType": null,
     "active": true
+  },
+  {
+    "id": "U005",
+    "username": "student01",
+    "password": "stu01pass",
+    "fullName": "Ayesha Siddiqui",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U006",
+    "username": "student02",
+    "password": "stu02pass",
+    "fullName": "Bilal Ahmed",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U007",
+    "username": "student03",
+    "password": "stu03pass",
+    "fullName": "Fatima Zahra",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U008",
+    "username": "student04",
+    "password": "stu04pass",
+    "fullName": "Usman Tariq",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U009",
+    "username": "student05",
+    "password": "stu05pass",
+    "fullName": "Hira Nawaz",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U010",
+    "username": "student06",
+    "password": "stu06pass",
+    "fullName": "Zain Malik",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U011",
+    "username": "student07",
+    "password": "stu07pass",
+    "fullName": "Maryam Iqbal",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U012",
+    "username": "student08",
+    "password": "stu08pass",
+    "fullName": "Hamza Qureshi",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U013",
+    "username": "student09",
+    "password": "stu09pass",
+    "fullName": "Sana Rafique",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U014",
+    "username": "student10",
+    "password": "stu10pass",
+    "fullName": "Danish Farooq",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U015",
+    "username": "student11",
+    "password": "stu11pass",
+    "fullName": "Iqra Shah",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U016",
+    "username": "student12",
+    "password": "stu12pass",
+    "fullName": "Ali Haider",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U017",
+    "username": "student13",
+    "password": "stu13pass",
+    "fullName": "Noor Fatima",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U018",
+    "username": "student14",
+    "password": "stu14pass",
+    "fullName": "Saad Javed",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U019",
+    "username": "student15",
+    "password": "stu15pass",
+    "fullName": "Rabia Aslam",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U020",
+    "username": "student16",
+    "password": "stu16pass",
+    "fullName": "Umer Hayat",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U021",
+    "username": "student17",
+    "password": "stu17pass",
+    "fullName": "Kinza Butt",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U022",
+    "username": "student18",
+    "password": "stu18pass",
+    "fullName": "Ahmed Raza",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U023",
+    "username": "student19",
+    "password": "stu19pass",
+    "fullName": "Mahnoor Khan",
+    "role": "member",
+    "memberType": "student",
+    "active": true
+  },
+  {
+    "id": "U024",
+    "username": "student20",
+    "password": "stu20pass",
+    "fullName": "Talha Mehmood",
+    "role": "member",
+    "memberType": "student",
+    "active": true
   }
 ]

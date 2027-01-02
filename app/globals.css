@@ -343,8 +343,15 @@ dialog::backdrop { background: #03060fd0; }
 }
 .copy-btn {
   width: 92px; height: 132px; border: 0; border-left: 7px solid #0005; border-radius: 3px 8px 8px 3px;
-  background: var(--k); font: 700 16px 'Playfair Display', serif; color: #f5ecd6; cursor: pointer; padding: 6px;
+  background: var(--k); font: 700 14px/1.2 'Playfair Display', serif; color: #f5ecd6; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 8px 8px 12px; overflow: hidden; text-align: center;
   transition: transform .25s, box-shadow .25s;
+}
+/* Long titles wrap inside the spine and stop after six lines, so no text spills out. */
+.copy-title {
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+  overflow-wrap: anywhere; hyphens: auto;
 }
 .copy-btn:hover, .copy-btn.on { transform: translateY(-14px) rotate(-3deg); box-shadow: 0 10px 22px #000, 0 0 0 2px var(--gold); }
 .copy-btn small { display: block; font: 400 11px Inter, sans-serif; opacity: .85; }

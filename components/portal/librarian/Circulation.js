@@ -325,7 +325,7 @@ export default function Circulation() {
               style={{ '--k': c.coverColor }}
               onClick={() => { setCopyId(c.id); setPaper(null); setNotice(null); }}
             >
-              {c.titleName}
+              <span className="copy-title">{c.titleName}</span>
               <small>{c.barcode}</small>
             </button>
           ))}
