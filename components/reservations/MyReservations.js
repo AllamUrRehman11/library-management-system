@@ -1,13 +1,13 @@
 'use client';
 
-// MyReservations: a member's own holds and queue entries. Shows the queue position, the pickup deadline and a cancel button.
+// MyReservations: a member's own holds and queue entries, as cards. Shows the queue position, the pickup deadline and a cancel button.
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { reservationService } from '@/lib/services/reservation-service';
 import { authService } from '@/lib/services/auth-service';
 import { eventBus } from '@/lib/events/event-bus';
 import { formatDate } from '@/lib/utils/format';
-import EmptyState from '@/components/ui/EmptyState';
 
 const STATE_LABEL = {
   queued: { text: 'In queue', css: 'badge-queued' },
@@ -79,53 +79,45 @@ export default function MyReservations() {
       {error && <p className="error">{error}</p>}
 
       {items && items.length === 0 && (
-        <EmptyState
-          icon="🔖"
-          title="No reservations yet"
-          text="Find a book with no copy on the shelf in the Library, and reserve it there."
-        />
+        <div className="mp-empty">
+          <span className="mp-empty-icon">🔖</span>
+          <h4>No reservations yet</h4>
+          <p>
+            Find a book with no copy on the shelf in the <Link href="/portal/member">Library</Link>, and reserve it there.
+          </p>
+        </div>
       )}
 
       {items && items.length > 0 && (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Book</th>
-                <th>Status</th>
-                <th>Details</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => {
-                const label = STATE_LABEL[item.state] ?? { text: item.state, css: 'badge-queued' };
-                const canCancel = item.state === 'queued' || item.state === 'held';
-                return (
-                  <tr key={item.id}>
-                    <td>{item.titleName}</td>
-                    <td>
-                      <span className={`badge ${label.css}`}>{label.text}</span>
-                    </td>
-                    <td className="muted">
-                      {item.state === 'queued' && `Number ${item.position} in the queue`}
-                      {item.state === 'held' && `Collect by ${formatDate(item.holdUntil)}`}
-                      {item.state === 'expired' && 'The hold passed to the next member'}
-                      {item.state === 'collected' && 'Issued to you'}
-                      {item.state === 'cancelled' && 'You cancelled this reservation'}
-                    </td>
-                    <td>
-                      {canCancel && (
-                        <button type="button" className="btn btn-secondary btn-small" onClick={() => cancel(item)}>
-                          Cancel
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="mp-res-list">
+          {items.map((item) => {
+            const label = STATE_LABEL[item.state] ?? { text: item.state, css: 'badge-queued' };
+            const canCancel = item.state === 'queued' || item.state === 'held';
+            return (
+              <article key={item.id} className="mp-res" data-state={item.state}>
+                <span className="mp-res-stripe" aria-hidden="true" />
+                <div>
+                  <h4>{item.titleName}</h4>
+                  <p className="mp-res-detail">
+                    {item.state === 'queued' && `You are number ${item.position} in the queue.`}
+                    {item.state === 'held' && `A copy is waiting for you. Collect it by ${formatDate(item.holdUntil)}.`}
+                    {item.state === 'expired' && 'The hold passed to the next member.'}
+                    {item.state === 'collected' && 'Issued to you.'}
+                    {item.state === 'cancelled' && 'You cancelled this reservation.'}
+                  </p>
+                </div>
+                <div className="mp-res-side">
+                  <span className={`badge ${label.css}`}>{label.text}</span>
+                  {item.state === 'queued' && <span className="mp-queue-pos">Position {item.position}</span>}
+                  {canCancel && (
+                    <button type="button" className="btn btn-secondary btn-small" onClick={() => cancel(item)}>
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>
