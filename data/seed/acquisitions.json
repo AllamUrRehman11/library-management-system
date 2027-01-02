@@ -1,1 +1,54 @@
-[]
+[
+  {
+    "id": "S001",
+    "suggestedBy": "U005",
+    "title": "The Pragmatic Programmer",
+    "author": "Andrew Hunt, David Thomas",
+    "isbn": "9780135957059",
+    "reason": "Useful for our software design course.",
+    "state": "suggested",
+    "duplicateOf": null,
+    "rejectReason": "",
+    "orderId": null,
+    "createdAt": "2026-12-28T10:00:00.000Z"
+  },
+  {
+    "id": "S002",
+    "suggestedBy": "U008",
+    "title": "Introduction to Algorithms",
+    "author": "Thomas H. Cormen, Charles E. Leiserson",
+    "isbn": "9780262046305",
+    "reason": "Needed for the algorithms course.",
+    "state": "suggested",
+    "duplicateOf": null,
+    "rejectReason": "",
+    "orderId": null,
+    "createdAt": "2026-12-29T09:30:00.000Z"
+  },
+  {
+    "id": "S003",
+    "suggestedBy": "U010",
+    "title": "Operating System Concepts",
+    "author": "Abraham Silberschatz, Peter Galvin, Greg Gagne",
+    "isbn": "9781119800361",
+    "reason": "Core text for the operating systems course.",
+    "state": "accepted",
+    "duplicateOf": null,
+    "rejectReason": "",
+    "orderId": null,
+    "createdAt": "2026-12-30T11:15:00.000Z"
+  },
+  {
+    "id": "S004",
+    "suggestedBy": "U012",
+    "title": "Code Complete",
+    "author": "Steve McConnell",
+    "isbn": "9780735619678",
+    "reason": "Good reference for the software engineering project.",
+    "state": "suggested",
+    "duplicateOf": null,
+    "rejectReason": "",
+    "orderId": null,
+    "createdAt": "2027-01-01T08:45:00.000Z"
+  }
+]
