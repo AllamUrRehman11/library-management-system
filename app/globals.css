@@ -555,3 +555,12 @@ dialog::backdrop { background: #03060fd0; }
 /* Book tray header with its search box */
 .tray-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .tray-search { max-width: 320px; }
+
+/* Members and holds: member chips in one wrapping row */
+.member-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.member-chips button {
+  padding: 8px 16px; border-radius: 30px; border: 1px solid var(--line); background: none;
+  color: inherit; cursor: pointer; font: 500 14px Inter, sans-serif;
+}
+.member-chips button:hover { border-color: var(--gold); }
+.member-chips button.on { background: var(--gold); color: #17213a; border-color: var(--gold); }
