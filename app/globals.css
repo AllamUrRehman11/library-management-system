@@ -737,3 +737,9 @@ dialog::backdrop { background: #03060fd0; }
 }
 .mp-steps li.done { background: #1f4d45; color: #d9fff0; }
 .mp-sugg-note { margin: 10px 0 0; font-size: .9rem; color: var(--muted, #6b6b7b); }
+
+/* Catalogue: shelf hint shown when a member opens a title with a free copy */
+.shelf-hint {
+  display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px;
+  background: #1f4d4514; border: 1px solid #1f4d4566; color: #1f4d45; margin: 8px 0;
+}

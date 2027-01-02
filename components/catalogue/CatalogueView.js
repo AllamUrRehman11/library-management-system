@@ -145,7 +145,16 @@ export default function CatalogueView({ role }) {
                 </p>
               ))}
 
-              {role === 'member' && available > 0 && <p className="small">A copy is on the shelf. Ask at the desk to borrow it.</p>}
+              {role === 'member' && available > 0 && (
+                <div className="shelf-hint">
+                  <strong>Ye kitab shelf par maujood hai.</strong>
+                  <span className="small">
+                    Desk par librarian ko bataayein, woh aap ko issue kar denge.
+                    {selected.copies.find((c) => c.status === 'available')?.shelfLocation &&
+                      ` Shelf: ${selected.copies.find((c) => c.status === 'available').shelfLocation}.`}
+                  </span>
+                </div>
+              )}
               {role === 'member' && available === 0 && selected.copies.length > 0 && (
                 <button className="btn" type="button" disabled={busy} onClick={handleReserve}>
                   {busy ? 'Reserving...' : 'Reserve this book'}
