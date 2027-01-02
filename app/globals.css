@@ -592,3 +592,6 @@ dialog::backdrop { background: #03060fd0; }
   background: transparent; animation: pop .4s both;
 }
 .slot-dot.taken { background: var(--gold-bright); box-shadow: 0 0 12px #d0aa5566; animation: pop .4s both, breathe 2.4s ease-in-out .6s infinite; }
+
+/* Librarian overview: quick action buttons */
+.quick-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 16px; }
