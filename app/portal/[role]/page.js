@@ -8,7 +8,7 @@ import { useParams } from 'next/navigation';
 import PortalShell from '@/components/layout/PortalShell';
 import Overview from '@/components/portal/Overview';
 import MemberHome from '@/components/portal/MemberHome';
-import EmptyState from '@/components/ui/EmptyState';
+import AcqStart from '@/components/portal/acq/AcqStart';
 import { PORTAL_TITLES } from '@/lib/config/navigation';
 
 export default function PortalHomePage() {
@@ -30,9 +30,7 @@ export default function PortalHomePage() {
   return (
     <PortalShell role={role} title={title}>
       <Overview role={role} />
-      {role === 'acquisitions' && (
-        <EmptyState icon="🧾" title="Start with suggestions" text="Review new suggestions, then raise purchase orders from the Suggestions page." />
-      )}
+      {role === 'acquisitions' && <AcqStart />}
     </PortalShell>
   );
 }
